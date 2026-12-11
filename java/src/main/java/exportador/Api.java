@@ -168,7 +168,7 @@ public final class Api {
                 String msg = Json.str(datos.get("message"));
                 String m = msg == null ? "" : msg.toLowerCase(Locale.ROOT);
                 if (estado == 401 || estado == 403 || m.contains("authentication")) {
-                    throw new ErrorAutenticacion("Token de start.gg no válido o sin permiso.");
+                    throw new ErrorAutenticacion("start.gg no aceptó el token. Revisa que esté bien copiado o crea uno nuevo (botón \"¿Cómo lo consigo?\").");
                 }
                 if (estado == -1 || estado == 429 || estado >= 500 || m.contains("rate limit")) {
                     intento++;

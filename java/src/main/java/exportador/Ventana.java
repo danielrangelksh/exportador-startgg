@@ -99,7 +99,12 @@ public final class Ventana extends JFrame {
         JPanel caja = new JPanel(new BorderLayout(6, 0));
         caja.add(url, BorderLayout.CENTER);
         caja.add(bBuscar, BorderLayout.EAST);
-        fila(f, fila++, "Token de start.gg", token);
+        JPanel cajaToken = new JPanel(new BorderLayout(6, 0));
+        cajaToken.add(token, BorderLayout.CENTER);
+        JButton ayudaToken = new JButton("¿Cómo lo consigo?");
+        ayudaToken.addActionListener(e -> ayudaToken());
+        cajaToken.add(ayudaToken, BorderLayout.EAST);
+        fila(f, fila++, "Token de start.gg", cajaToken);
         fila(f, fila++, "URL del torneo", caja);
         fila(f, fila++, "Evento", evento);
 
@@ -182,6 +187,16 @@ public final class Ventana extends JFrame {
         fecha.getDocument().addDocumentListener(alCambiar);
         jugador.getDocument().addDocumentListener(alCambiar);
 
+        if (torneosApp.isEmpty()) {
+            estado.setText("No encuentro los estilos de Thumbnail Generator.");
+            SwingUtilities.invokeLater(() -> error("Falta Thumbnail Generator",
+                    "Este programa tiene que estar dentro de la carpeta de Thumbnail Generator\n"
+                    + "(la que tiene \"Thumbnail Generator.exe\" y la carpeta \"settings\").\n\n"
+                    + "Copia \"Exportador startgg.jar\" y \"Abrir Exportador.bat\" a esa carpeta y ábrelo desde ahí."));
+        } else if (new String(token.getPassword()).trim().isEmpty()) {
+            estado.setText("Primero pega tu token de start.gg (botón \"¿Cómo lo consigo?\").");
+        }
+
         setDefaultCloseOperation(EXIT_ON_CLOSE);
         setSize(1040, 700);
         setMinimumSize(new Dimension(860, 560));
@@ -259,9 +274,31 @@ public final class Ventana extends JFrame {
         }.execute();
     }
 
+    static final String URL_TOKEN = "https://start.gg/admin/profile/developer";
+
+    void ayudaToken() {
+        String pasos = "El token es una clave gratuita que da start.gg para leer los torneos.\n"
+                + "Se crea una sola vez y dura un año.\n\n"
+                + "1. Pulsa \"Abrir start.gg\" e inicia sesión con tu cuenta.\n"
+                + "2. Pulsa \"Create new token\".\n"
+                + "3. Escribe una descripción, por ejemplo \"Thumbnails\", y pulsa \"Save\".\n"
+                + "4. Copia el token (solo se muestra una vez) y pégalo en el campo \"Token de start.gg\".\n\n"
+                + "El programa lo recuerda para la próxima vez. No lo compartas con nadie.";
+        Object[] opciones = {"Abrir start.gg", "Cerrar"};
+        int r = JOptionPane.showOptionDialog(this, pasos, "Cómo conseguir el token", JOptionPane.DEFAULT_OPTION,
+                JOptionPane.INFORMATION_MESSAGE, null, opciones, opciones[0]);
+        if (r == 0) {
+            try {
+                java.awt.Desktop.getDesktop().browse(new java.net.URI(URL_TOKEN));
+            } catch (Exception ex) {
+                JOptionPane.showMessageDialog(this, "Abre esta dirección en tu navegador:\n" + URL_TOKEN);
+            }
+        }
+    }
+
     private Cliente cliente() throws ErrorExportador {
         String t = new String(token.getPassword()).trim();
-        if (t.isEmpty()) throw new ErrorExportador("Falta el token de start.gg (developer.start.gg → Developer Settings).");
+        if (t.isEmpty()) throw new ErrorExportador("Falta el token de start.gg. Pulsa \"¿Cómo lo consigo?\" junto al campo del token.");
         return new Cliente(Api.http(t));
     }
 

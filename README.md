@@ -7,10 +7,19 @@ Aplicación de escritorio que toma la URL de un torneo o bracket de start.gg y g
 - **Resultados (CSV para Excel):** todas las peleas, incluidas las DQ, con marcador,
   ganador, personajes, juegos, fase y ronda.
 
+## Descargar (sin instalar nada)
+
+1. Descarga **[Exportador-startgg.zip](https://github.com/danielrangelksh/exportador-startgg/releases/latest/download/Exportador-startgg.zip)**.
+2. Descomprímelo y copia `Exportador startgg.jar` y `Abrir Exportador.bat` dentro de la
+   carpeta de Thumbnail Generator (donde está `Thumbnail Generator.exe`).
+3. Haz doble clic en `Abrir Exportador.bat`. No necesitas Java ni Python: usa el Java que ya
+   trae Thumbnail Generator. El archivo `LEEME.txt` del zip explica todo paso a paso,
+   incluido cómo conseguir el token de start.gg (botón **¿Cómo lo consigo?** en la ventana).
+
 ## Uso
 
-1. Copia `Exportador startgg.jar` y `Abrir Exportador.bat` (están en `java/`, o en
-   Releases) en la carpeta de Thumbnail Generator, y abre el `.bat`. Usa el Java que ya trae la
+1. Copia `Exportador startgg.jar` y `Abrir Exportador.bat` en la carpeta de
+   Thumbnail Generator, y abre el `.bat`. Usa el Java que ya trae la
    app en su carpeta `jre`, así que no hay que instalar nada y Windows no lo bloquea.
    También toma el token de start.gg y los torneos que ya configuraste en la app.
 2. Pega la URL del torneo o del bracket y pulsa **Buscar eventos**.
@@ -22,7 +31,8 @@ logo del torneo y se crea en Thumbnail Generator el estilo `startgg`. Ese estilo
 marco estándar de la app con el fondo y los colores del estilo elegido. Antes de modificar
 `tournaments.json` por primera vez, se guarda una copia como `tournaments.json.antes-exportador`.
 
-Si no tienes token, créalo en developer.start.gg → Developer Settings y pégalo en la ventana.
+Si no tienes token, pulsa **¿Cómo lo consigo?** en la ventana: abre
+https://start.gg/admin/profile/developer, donde se crea con "Create new token".
 El token se guarda en `settings/startgg/auth-token.txt`, el mismo archivo que usa la app.
 
 ## Formato del lote

@@ -1,0 +1,49 @@
+﻿EXPORTADOR START.GG PARA THUMBNAIL GENERATOR
+============================================
+
+Sirve para sacar todos los sets de un torneo de start.gg y convertirlos en el
+archivo .txt que Thumbnail Generator usa para crear las miniaturas en lote.
+También guarda los resultados completos en un archivo que se abre con Excel.
+
+No hay que instalar nada: usa el Java que ya viene con Thumbnail Generator.
+
+
+INSTALAR (una sola vez)
+-----------------------
+1. Descomprime este .zip.
+2. Copia estos dos archivos dentro de la carpeta de Thumbnail Generator
+   (la misma carpeta donde está "Thumbnail Generator.exe"):
+      - Exportador startgg.jar
+      - Abrir Exportador.bat
+3. Haz doble clic en "Abrir Exportador.bat".
+
+
+CONSEGUIR EL TOKEN DE START.GG (una sola vez)
+---------------------------------------------
+El programa necesita una clave gratuita de start.gg llamada "token".
+En la ventana, junto al campo "Token de start.gg", pulsa "¿Cómo lo consigo?"
+y sigue los pasos. En resumen:
+   1. Entra a https://start.gg/admin/profile/developer con tu cuenta.
+   2. Pulsa "Create new token", escribe una descripción y pulsa "Save".
+   3. Copia el token y pégalo en el programa. Se guarda para la próxima vez.
+No compartas tu token con nadie.
+
+
+USARLO
+------
+1. Pega la dirección (URL) del torneo o del bracket de start.gg y pulsa "Buscar".
+2. Elige el evento y el estilo (el torneo configurado en Thumbnail Generator).
+3. Pulsa "Guardar lote (.txt)".
+4. Cierra y vuelve a abrir Thumbnail Generator (así carga el estilo con el logo
+   del torneo) y genera las miniaturas desde ese .txt.
+5. Si quieres la tabla de resultados, pulsa "Guardar resultados (Excel)".
+
+
+SI ALGO FALLA
+-------------
+- "No encuentro la carpeta jre": los archivos no están en la carpeta de
+  Thumbnail Generator. Muévelos ahí.
+- "start.gg no aceptó el token": créalo de nuevo y vuelve a pegarlo.
+- Windows avisa o no deja abrir el .bat: borra lo descomprimido, haz clic
+  derecho en el .zip descargado > Propiedades > marca "Desbloquear" >
+  Aceptar, y descomprímelo de nuevo. Pasa porque el archivo vino de internet.
