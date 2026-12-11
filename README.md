@@ -1,0 +1,52 @@
+# Exportador start.gg → Thumbnail Generator
+
+Aplicación de escritorio que toma la URL de un torneo o bracket de start.gg y genera:
+
+- **Lote para thumbnails (.txt):** el archivo de *Thumbnail Generator* (File → Generate
+  thumbnails from file), con una línea por set: jugadores, personajes y ronda.
+- **Resultados (CSV para Excel):** todas las peleas, incluidas las DQ, con marcador,
+  ganador, personajes, juegos, fase y ronda.
+
+## Uso
+
+1. Copia `Exportador startgg.exe` en la carpeta de Thumbnail Generator. Así toma el token
+   de start.gg y los torneos que ya configuraste en la app.
+2. Pega la URL del torneo o del bracket y pulsa **Buscar eventos**.
+3. Elige el **estilo** (el torneo creado en Thumbnail Generator) y los filtros que quieras.
+4. Guarda el lote o los resultados.
+
+Si no tienes token, créalo en developer.start.gg → Developer Settings y pégalo en la ventana.
+El token se guarda en `settings/startgg/auth-token.txt`, el mismo archivo que usa la app.
+
+## Formato del lote
+
+    GG;ssbu;Singles SSBU;render
+    Braixen;Ansy;jigglypuff;steve;1;1;Grand Final
+
+- Cabecera: `diminutivo;juego;texto fecha/evento;arte`.
+- Columnas 5 y 6: alts. start.gg no los informa, así que se usa 1.
+- Personajes con el nombre de URL de la app. Si un jugador usó varios, van separados por
+  coma. Si no hay dato, va `random`.
+
+## Desarrollo
+
+Requiere Python 3.10 o superior. Solo usa la biblioteca estándar.
+
+    python exportador_ventana.pyw                      # ventana
+    python -m exportador_startgg <url> -d GG --salida lote.txt --resultados resultados.csv
+    python -m pip install pytest && python -m pytest   # pruebas
+
+Para generar el .exe en Windows:
+
+    python -m venv .venv_build
+    .venv_build\Scripts\pip install pyinstaller
+    .venv_build\Scripts\pyinstaller --onefile --windowed --name "Exportador startgg" exportador_ventana.pyw
+
+## Estructura
+
+- `exportador_startgg/api.py`: consultas a start.gg (paginación, reintentos y límite de solicitudes).
+- `exportador_startgg/normalizador.py`: reglas (personajes por ID, DQ, byes y duplicados).
+- `exportador_startgg/personajes.py`: nombres de personajes de start.gg → nombres de la app.
+- `exportador_startgg/serializador.py` y `resultados.py`: archivos de salida.
+- `exportador_startgg/ventana.py`: interfaz.
+- `docs/`: especificación de requisitos.
