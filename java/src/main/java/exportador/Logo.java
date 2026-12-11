@@ -10,6 +10,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -111,6 +112,49 @@ public final class Logo {
         return ID_ESTILO;
     }
 
+    /** Copia los ajustes de texto del estilo base con id "startgg" (sin ellos la app falla con "null"). */
+    public static void crearTexto(Path json, String baseId) throws IOException {
+        List<Object> textos = Files.exists(json)
+                ? Json.arr(Json.parse(new String(Files.readAllBytes(json), StandardCharsets.UTF_8)))
+                : new ArrayList<>();
+        Map<String, Object> base = null;
+        for (Object t : textos) if (baseId.equals(Json.str(Json.obj(t).get("id")))) base = Json.obj(t);
+        if (base == null) {
+            for (Object t : textos) if (!ID_ESTILO.equals(Json.str(Json.obj(t).get("id")))) { base = Json.obj(t); break; }
+        }
+        Map<String, Object> nuevo;
+        if (base != null) {
+            nuevo = Json.obj(copiaProfunda(base));
+        } else {
+            nuevo = new LinkedHashMap<>();
+            nuevo.put("font", "BebasNeue-Regular");
+            nuevo.put("bold", Boolean.TRUE);
+            nuevo.put("italic", Boolean.TRUE);
+            nuevo.put("shadow", Boolean.TRUE);
+            nuevo.put("contour", 0.0);
+            nuevo.put("sizeTop", 90L);
+            nuevo.put("sizeBottom", 75L);
+            nuevo.put("angleTop", -2.0);
+            nuevo.put("angleBottom", -2.0);
+            nuevo.put("downOffsetTop", new ArrayList<>(Arrays.asList(10L, 5L)));
+            nuevo.put("downOffsetBottom", new ArrayList<>(Arrays.asList(0L, -5L)));
+        }
+        nuevo.put("id", ID_ESTILO);
+        Map<String, Object> ordenado = new LinkedHashMap<>();
+        ordenado.put("id", ID_ESTILO);
+        for (Map.Entry<String, Object> e : nuevo.entrySet()) ordenado.put(e.getKey(), e.getValue());
+        if (Files.exists(json)) {
+            Path respaldo = json.resolveSibling(json.getFileName() + ".antes-exportador");
+            if (!Files.exists(respaldo)) Files.copy(json, respaldo);
+        } else {
+            Files.createDirectories(json.getParent());
+        }
+        List<Object> salida = new ArrayList<>();
+        for (Object t : textos) if (!ID_ESTILO.equals(Json.str(Json.obj(t).get("id")))) salida.add(t);
+        salida.add(ordenado);
+        Files.write(json, Json.escribir(salida).getBytes(StandardCharsets.UTF_8));
+    }
+
     /** Descarga el logo y crea el estilo. Devuelve el diminutivo para el lote. */
     public static String preparar(Path base, String baseId, List<Map<String, Object>> imagenes, String slug, String torneo)
             throws IOException {
@@ -119,6 +163,8 @@ public final class Logo {
         String url = Json.str(img.get("url"));
         String rel = rutaRelativa(slug, url);
         descargar(url, base.resolve(rel));
-        return crearEstilo(base.resolve("settings").resolve("tournaments").resolve("tournaments.json"), baseId, rel, escala(img), torneo);
+        String id = crearEstilo(base.resolve("settings").resolve("tournaments").resolve("tournaments.json"), baseId, rel, escala(img), torneo);
+        crearTexto(base.resolve("settings").resolve("thumbnails").resolve("text").resolve("text.json"), baseId);
+        return id;
     }
 }

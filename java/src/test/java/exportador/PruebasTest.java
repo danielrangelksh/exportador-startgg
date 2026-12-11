@@ -195,6 +195,23 @@ class PruebasTest {
     }
 
     // --- JSON -----------------------------------------------------------------------
+    @Test void textoDelEstilo(@TempDir Path tmp) throws Exception {
+        Path json = tmp.resolve("text.json");
+        Files.write(json, "[{\"id\":\"weeklyl\",\"sizeTop\":90},{\"id\":\"GG\",\"sizeTop\":70,\"downOffsetTop\":[1,2]}]".getBytes(StandardCharsets.UTF_8));
+        Logo.crearTexto(json, "GG");
+        Logo.crearTexto(json, "GG");
+        List<Object> l = Json.arr(Json.parse(new String(Files.readAllBytes(json), StandardCharsets.UTF_8)));
+        assertEquals(3, l.size());
+        Map<String, Object> n = Json.obj(l.get(2));
+        assertEquals("startgg", n.get("id"));
+        assertEquals(70L, ((Number) n.get("sizeTop")).longValue());
+        assertEquals("GG", Json.str(Json.obj(l.get(1)).get("id")));
+        assertTrue(Files.exists(tmp.resolve("text.json.antes-exportador")));
+        Path vacio = tmp.resolve("otro").resolve("text.json");
+        Logo.crearTexto(vacio, "GG");
+        assertEquals(2, ((List<?>) Json.obj(Json.arr(Json.parse(new String(Files.readAllBytes(vacio), StandardCharsets.UTF_8))).get(0)).get("downOffsetTop")).size());
+    }
+
     @Test void jsonIdaYVuelta() {
         String t = "{\"a\": [1, 2.5, true, null, \"x\\\"y\\u00f1\"], \"b\": {\"c\": 1.0}}";
         Object o = Json.parse(t);
