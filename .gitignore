@@ -8,3 +8,6 @@ dist/
 # Nunca subir el token de start.gg
 auth-token.txt
 settings/
+java/out/
+java/*.jar
+java/lib/

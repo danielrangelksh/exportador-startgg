@@ -9,8 +9,10 @@ Aplicación de escritorio que toma la URL de un torneo o bracket de start.gg y g
 
 ## Uso
 
-1. Copia `Exportador startgg.exe` en la carpeta de Thumbnail Generator. Así toma el token
-   de start.gg y los torneos que ya configuraste en la app.
+1. Copia `Exportador startgg.jar` y `Abrir Exportador.bat` (están en `java/`, o en
+   Releases) en la carpeta de Thumbnail Generator, y abre el `.bat`. Usa el Java que ya trae la
+   app en su carpeta `jre`, así que no hay que instalar nada y Windows no lo bloquea.
+   También toma el token de start.gg y los torneos que ya configuraste en la app.
 2. Pega la URL del torneo o del bracket y pulsa **Buscar eventos**.
 3. Elige el **estilo** (el torneo creado en Thumbnail Generator) y los filtros que quieras.
 4. Guarda el lote o los resultados.
@@ -34,6 +36,20 @@ El token se guarda en `settings/startgg/auth-token.txt`, el mismo archivo que us
   coma. Si no hay dato, va `random`.
 
 ## Desarrollo
+
+### Versión Java (la principal)
+
+En `java/`. Solo usa la biblioteca estándar de Java 11 (Swing para la ventana).
+
+    cd java && ./compilar.sh          # o compilar.bat en Windows (requiere JDK 11+)
+
+Sin ventana:
+
+    jre\bin\java.exe -jar "Exportador startgg.jar" --exportar <url-del-evento> GG lote.txt --resultados r.csv --logo
+
+Pruebas: JUnit 5 en `java/src/test`.
+
+### Versión Python (original)
 
 Requiere Python 3.10 o superior. Solo usa la biblioteca estándar.
 
