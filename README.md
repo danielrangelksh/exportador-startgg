@@ -9,7 +9,7 @@ Aplicación de escritorio que toma la URL de un torneo o bracket de start.gg y g
 
 ## Descargar (sin instalar nada)
 
-1. Descarga **[Exportador-startgg.zip](https://github.com/danielrangelksh/exportador-startgg/releases/latest/download/Exportador-startgg.zip)**.
+1. Descarga **[Exportador-startgg.zip](https://github.com/danielrangelksh/exportador-startgg/raw/main/descargar/Exportador-startgg.zip)**.
 2. Descomprímelo y copia `Exportador startgg.jar` y `Abrir Exportador.bat` dentro de la
    carpeta de Thumbnail Generator (donde está `Thumbnail Generator.exe`).
 3. Haz doble clic en `Abrir Exportador.bat`. No necesitas Java ni Python: usa el Java que ya
