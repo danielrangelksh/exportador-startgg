@@ -20,6 +20,7 @@ from tkinter import filedialog, messagebox, ttk
 from .api import (Cliente, ErrorExportador, Referencia, interpretar_entrada,
                   transporte_http)
 from .filtros import filtrar
+from .logo import ID_ESTILO, elegir_logo, preparar_logo
 from .normalizador import procesar
 from .resultados import guardar_csv
 from .serializador import Cabecera, guardar, serializar
@@ -31,8 +32,13 @@ TODAS = "(todas)"
 
 def carpeta_base() -> Path:
     if getattr(sys, "frozen", False):
-        return Path(sys.executable).resolve().parent
-    return Path(sys.argv[0]).resolve().parent
+        base = Path(sys.executable).resolve().parent
+    else:
+        base = Path(sys.argv[0]).resolve().parent
+    # Si se ejecuta desde una subcarpeta (p. ej. exportador_src), usar la de la app.
+    if not (base / "settings").exists() and (base.parent / "settings").exists():
+        return base.parent
+    return base
 
 
 def ruta_token(base: Path) -> Path:
@@ -153,6 +159,10 @@ class Ventana:
         self.v_fecha = tk.StringVar()
         ttk.Entry(cfg, textvariable=self.v_fecha, width=20).pack(side="left", padx=4, fill="x", expand=True)
         fila(3, "Estilo (torneo de la app)", cfg)
+        self.v_logo = tk.BooleanVar(value=self.prefs.get("logo_startgg", True))
+        ttk.Checkbutton(f, text="Usar el logo del torneo de start.gg (marco estándar de la app "
+                        "con el fondo y colores del estilo elegido)", variable=self.v_logo,
+                        command=self._logo_cambiado).grid(row=5, column=1, sticky="w", pady=(0, 4))
 
         filt = ttk.Frame(f)
         self.v_fase = tk.StringVar(value=TODAS)
@@ -175,7 +185,7 @@ class Ventana:
             var.trace_add("write", lambda *_: self.actualizar_vista())
 
         botones = ttk.Frame(f)
-        botones.grid(row=5, column=0, columnspan=2, sticky="ew", pady=(8, 4))
+        botones.grid(row=6, column=0, columnspan=2, sticky="ew", pady=(8, 4))
         self.b_obtener = ttk.Button(botones, text="Obtener sets", command=self.obtener_sets)
         self.b_obtener.pack(side="left")
         self.b_guardar = ttk.Button(botones, text="Guardar lote para thumbnails (.txt)",
@@ -188,8 +198,8 @@ class Ventana:
         ttk.Label(botones, textvariable=self.v_estado).pack(side="left", padx=10)
 
         pestañas = ttk.Notebook(f)
-        pestañas.grid(row=6, column=0, columnspan=2, sticky="nsew")
-        f.rowconfigure(6, weight=1)
+        pestañas.grid(row=7, column=0, columnspan=2, sticky="nsew")
+        f.rowconfigure(7, weight=1)
         self.t_vista = tk.Text(pestañas, wrap="none", font=("Consolas", 10))
         self.t_informe = tk.Text(pestañas, wrap="word")
         pestañas.add(self.t_vista, text="Vista previa del archivo")
@@ -217,6 +227,15 @@ class Ventana:
         if dim:
             self.prefs["diminutivo"] = dim
             guardar_preferencias(self.base, self.prefs)
+
+    def _logo_cambiado(self) -> None:
+        self.prefs["logo_startgg"] = self.v_logo.get()
+        guardar_preferencias(self.base, self.prefs)
+        self.actualizar_vista()
+
+    def _usar_logo(self) -> bool:
+        return bool(self.v_logo.get() and self.resultado is not None
+                    and elegir_logo(self.resultado.imagenes))
 
     # --- utilidades -------------------------------------------------------
     def _texto(self, widget: tk.Text, contenido: str) -> None:
@@ -346,7 +365,8 @@ class Ventana:
 
     def _contenido(self) -> tuple[str, int]:
         seleccion = self._filtrar(self.informe.exportados)
-        cab = Cabecera(self.v_dim.get(), self.v_fecha.get(), self.v_juego.get(), self.v_arte.get())
+        dim = ID_ESTILO if self._usar_logo() else self.v_dim.get()
+        cab = Cabecera(dim, self.v_fecha.get(), self.v_juego.get(), self.v_arte.get())
         return serializar(cab, seleccion), len(seleccion)
 
     def actualizar_vista(self) -> None:
@@ -367,6 +387,8 @@ class Ventana:
         if inf.advertencias:
             lineas += ["", "Avisos:"] + [f"• {a}" for a in inf.advertencias]
         self._texto(self.t_informe, "\n".join(lineas))
+        if self.v_logo.get() and not elegir_logo(res.imagenes):
+            lineas.insert(0, "El torneo no tiene logo en start.gg: se usa el estilo elegido tal cual.")
         estado = "listo" if res.completo else "listo (PARCIAL)"
         self.v_estado.set(f"Estado: {estado}. {n} set(s) en el archivo.")
         self.b_guardar.configure(state="normal" if n and self.v_dim.get() else "disabled")
@@ -380,11 +402,26 @@ class Ventana:
             defaultextension=".txt", filetypes=[("Texto", "*.txt")])
         if not ruta:
             return
+        aviso_logo = ""
+        if self._usar_logo():
+            try:
+                preparar_logo(self.base, self.v_dim.get(), self.resultado.imagenes,
+                              self.resultado.slug_torneo, self.resultado.torneo)
+            except Exception as e:  # noqa: BLE001 - se informa al usuario
+                messagebox.showerror("No se pudo preparar el logo",
+                                     f"{e}\n\nDesmarca la opción del logo para usar el estilo tal cual.")
+                return
+            aviso_logo = ("\n\nSe creó el estilo «start.gg» con el logo del torneo. Si Thumbnail "
+                          "Generator está abierto, ciérralo y ábrelo de nuevo para que lo cargue.")
         # El diálogo ya pidió confirmación si el archivo existía.
-        guardar(ruta, contenido, sobrescribir=True)
+        try:
+            guardar(ruta, contenido, sobrescribir=True)
+        except PermissionError:
+            messagebox.showerror("No se pudo guardar", "El archivo está abierto en otro programa.")
+            return
         self.v_estado.set(f"Guardado: {Path(ruta).name}")
         messagebox.showinfo("Listo", "Archivo guardado.\n\nEn Thumbnail Generator usa "
-                            "File → Generate thumbnails from file y elige este archivo.")
+                            "File → Generate thumbnails from file y elige este archivo." + aviso_logo)
 
 
 def _guardar_resultados(self) -> None:

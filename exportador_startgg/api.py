@@ -126,7 +126,7 @@ CONSULTA_SETS = """
 query Sets($slug: String!, $page: Int!, $perPage: Int!) {
   event(slug: $slug) {
     id name slug
-    tournament { name }
+    tournament { name slug images { type width height url(width: 200) } }
     sets(page: $page, perPage: $perPage) {
       pageInfo { total totalPages }
       nodes {
@@ -151,6 +151,8 @@ class ResultadoSets:
     total_declarado: int | None = None
     completo: bool = True
     error: str | None = None
+    slug_torneo: str = ""
+    imagenes: list[dict] = field(default_factory=list)
 
 
 class Cliente:
@@ -220,9 +222,12 @@ class Cliente:
             conexion = ev.get("sets") or {}
             info = conexion.get("pageInfo") or {}
             if resultado is None:
-                resultado = ResultadoSets(torneo=(ev.get("tournament") or {}).get("name") or "",
+                t = ev.get("tournament") or {}
+                resultado = ResultadoSets(torneo=t.get("name") or "",
                                           evento=ev.get("name") or "",
-                                          total_declarado=info.get("total"))
+                                          total_declarado=info.get("total"),
+                                          slug_torneo=(t.get("slug") or "").rsplit("/", 1)[-1],
+                                          imagenes=list(t.get("images") or []))
             total_paginas = info.get("totalPages") or 0
             resultado.sets.extend(conexion.get("nodes") or [])
             pagina += 1

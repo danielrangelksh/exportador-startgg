@@ -15,6 +15,11 @@ Aplicación de escritorio que toma la URL de un torneo o bracket de start.gg y g
 3. Elige el **estilo** (el torneo creado en Thumbnail Generator) y los filtros que quieras.
 4. Guarda el lote o los resultados.
 
+Con la opción **Usar el logo del torneo de start.gg**, al guardar el lote se descarga el
+logo del torneo y se crea en Thumbnail Generator el estilo `startgg`. Ese estilo usa el
+marco estándar de la app con el fondo y los colores del estilo elegido. Antes de modificar
+`tournaments.json` por primera vez, se guarda una copia como `tournaments.json.antes-exportador`.
+
 Si no tienes token, créalo en developer.start.gg → Developer Settings y pégalo en la ventana.
 El token se guarda en `settings/startgg/auth-token.txt`, el mismo archivo que usa la app.
 
@@ -48,5 +53,6 @@ Para generar el .exe en Windows:
 - `exportador_startgg/normalizador.py`: reglas (personajes por ID, DQ, byes y duplicados).
 - `exportador_startgg/personajes.py`: nombres de personajes de start.gg → nombres de la app.
 - `exportador_startgg/serializador.py` y `resultados.py`: archivos de salida.
+- `exportador_startgg/logo.py`: logo del torneo y estilo `startgg` para la app.
 - `exportador_startgg/ventana.py`: interfaz.
 - `docs/`: especificación de requisitos.
