@@ -32,10 +32,11 @@ No compartas tu token con nadie.
 USARLO
 ------
 1. Pega la dirección (URL) del torneo o del bracket de start.gg y pulsa "Buscar".
-2. Elige el evento y el estilo (el torneo configurado en Thumbnail Generator).
+2. Elige el evento y el estilo (uno de los torneos ya configurados en
+   Thumbnail Generator).
 3. Pulsa "Guardar lote (.txt)".
-4. Cierra y vuelve a abrir Thumbnail Generator (así carga el estilo con el logo
-   del torneo) y genera las miniaturas desde ese .txt.
+4. En Thumbnail Generator usa File > Generate thumbnails from file y elige
+   ese .txt. Se usan el fondo, el logo y los colores del estilo que elegiste.
 5. Si quieres la tabla de resultados, pulsa "Guardar resultados (Excel)".
 
 

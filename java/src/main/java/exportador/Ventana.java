@@ -72,8 +72,6 @@ public final class Ventana extends JFrame {
     private final JComboBox<String> ronda = new JComboBox<>(new String[]{TODAS});
     private final JTextField jugador = new JTextField(10);
     private final JCheckBox principal = new JCheckBox("Un personaje por jugador");
-    private final JCheckBox usarLogo = new JCheckBox(
-        "Usar el logo del torneo de start.gg (marco estándar de la app con el fondo y colores del estilo elegido)");
     private final JButton bObtener = new JButton("Obtener sets");
     private final JButton bLote = new JButton("Guardar lote para thumbnails (.txt)");
     private final JButton bResultados = new JButton("Guardar resultados (Excel)");
@@ -124,8 +122,6 @@ public final class Ventana extends JFrame {
         cfg.add(fecha);
         fila(f, fila++, "Estilo (torneo de la app)", cfg);
 
-        usarLogo.setSelected(!Boolean.FALSE.equals(prefs.get("logo_startgg")));
-        fila(f, fila++, "", usarLogo);
 
         JPanel filt = new JPanel(new FlowLayout(FlowLayout.LEFT, 4, 0));
         filt.add(new JLabel("Fase"));
@@ -174,11 +170,6 @@ public final class Ventana extends JFrame {
         arte.addActionListener(e -> actualizarVista());
         fase.addActionListener(e -> actualizarVista());
         ronda.addActionListener(e -> actualizarVista());
-        usarLogo.addActionListener(e -> {
-            prefs.put("logo_startgg", usarLogo.isSelected());
-            Preferencias.guardar(base, prefs);
-            actualizarVista();
-        });
         DocumentListener alCambiar = new DocumentListener() {
             public void insertUpdate(DocumentEvent e) { actualizarVista(); }
             public void removeUpdate(DocumentEvent e) { actualizarVista(); }
@@ -360,7 +351,7 @@ public final class Ventana extends JFrame {
             recalcular();
             if (diminutivo().isEmpty()) {
                 JOptionPane.showMessageDialog(this, "Elige en «Estilo» el torneo de Thumbnail Generator que quieres usar "
-                    + "(fondo, colores y logo).", "Elige el estilo", JOptionPane.INFORMATION_MESSAGE);
+                    + "(fondo, colores y logo de la app).", "Elige el estilo", JOptionPane.INFORMATION_MESSAGE);
             }
         });
     }
@@ -395,12 +386,8 @@ public final class Ventana extends JFrame {
         return Filtros.filtrar(l, filtroCombo(fase), filtroCombo(ronda), jugador.getText());
     }
 
-    boolean usaLogo() {
-        return usarLogo.isSelected() && resultado != null && Logo.elegir(resultado.imagenes) != null;
-    }
-
     String contenido() {
-        String dim = usaLogo() ? Logo.ID_ESTILO : diminutivo();
+        String dim = diminutivo();
         Cabecera cab = new Cabecera(dim, String.valueOf(juego.getSelectedItem()), fecha.getText(), String.valueOf(arte.getSelectedItem()));
         return Serializador.serializar(cab, filtrar(informe.exportados));
     }
@@ -415,9 +402,6 @@ public final class Ventana extends JFrame {
             for (Exclusion x : informe.excluidos) motivos.merge(x.motivo, 1, Integer::sum);
             StringBuilder b = new StringBuilder();
             if (!resultado.completo) b.append("ATENCIÓN: exportación PARCIAL. ").append(resultado.error).append('\n');
-            if (usarLogo.isSelected() && Logo.elegir(resultado.imagenes) == null) {
-                b.append("El torneo no tiene logo en start.gg: se usa el estilo elegido tal cual.\n");
-            }
             b.append("Sets recuperados: ").append(informe.recuperados).append(" (start.gg declara ")
                 .append(resultado.totalDeclarado).append(")\n");
             b.append("Duplicados eliminados: ").append(informe.duplicados).append('\n');
@@ -457,17 +441,6 @@ public final class Ventana extends JFrame {
     void guardarLote() {
         File f = elegirArchivo("Guardar lote", nombreArchivo("lote"), "txt", "Texto");
         if (f == null) return;
-        String aviso = "";
-        if (usaLogo()) {
-            try {
-                Logo.preparar(base, diminutivo(), resultado.imagenes, resultado.slugTorneo, resultado.torneo);
-            } catch (Exception e) {
-                error("No se pudo preparar el logo", e.getMessage() + "\n\nDesmarca la opción del logo para usar el estilo tal cual.");
-                return;
-            }
-            aviso = "\n\nSe creó el estilo «start.gg» con el logo del torneo. Si Thumbnail Generator está abierto, "
-                + "ciérralo y ábrelo de nuevo para que lo cargue.";
-        }
         try {
             Serializador.guardar(f.toPath(), contenido());
         } catch (Exception e) {
@@ -476,7 +449,7 @@ public final class Ventana extends JFrame {
         }
         estado.setText("Guardado: " + f.getName());
         JOptionPane.showMessageDialog(this, "Archivo guardado.\n\nEn Thumbnail Generator usa File → Generate thumbnails "
-            + "from file y elige este archivo." + aviso, "Listo", JOptionPane.INFORMATION_MESSAGE);
+            + "from file y elige este archivo.", "Listo", JOptionPane.INFORMATION_MESSAGE);
     }
 
     void guardarResultados() {
@@ -521,16 +494,14 @@ public final class Ventana extends JFrame {
     }
 
     /**
-     * Uso sin ventana: --exportar URL ESTILO SALIDA.txt [--resultados R.csv] [--logo]
+     * Uso sin ventana: --exportar URL ESTILO SALIDA.txt [--resultados R.csv]
      * (lee el token de settings/startgg/auth-token.txt).
      */
     static int exportar(String[] args) throws Exception {
         Path base = carpetaBase();
         String url = args[1], estiloId = args[2], salida = args[3], resultadosCsv = null;
-        boolean logo = false;
         for (int k = 4; k < args.length; k++) {
-            if (args[k].equals("--logo")) logo = true;
-            else if (args[k].equals("--resultados") && k + 1 < args.length) resultadosCsv = args[++k];
+            if (args[k].equals("--resultados") && k + 1 < args.length) resultadosCsv = args[++k];
         }
         String tok = Preferencias.leerToken(base);
         if (tok.isEmpty()) { System.err.println("Falta el token en settings/startgg/auth-token.txt"); return 2; }
@@ -549,9 +520,6 @@ public final class Ventana extends JFrame {
         if (!res.completo) { System.err.println("Incompleto: " + res.error); return 1; }
         Informe inf = Normalizador.procesar(res.sets, "ssbu", false);
         String dim = estiloId;
-        if (logo && Logo.elegir(res.imagenes) != null) {
-            dim = Logo.preparar(base, estiloId, res.imagenes, res.slugTorneo, res.torneo);
-        }
         Serializador.guardar(Paths.get(salida), Serializador.serializar(new Cabecera(dim, "ssbu", res.evento, "render"), inf.exportados));
         if (resultadosCsv != null) Resultados.guardar(Paths.get(resultadosCsv), inf.todos);
         Map<String, Integer> motivos = new TreeMap<>();

@@ -26,10 +26,8 @@ Aplicación de escritorio que toma la URL de un torneo o bracket de start.gg y g
 3. Elige el **estilo** (el torneo creado en Thumbnail Generator) y los filtros que quieras.
 4. Guarda el lote o los resultados.
 
-Con la opción **Usar el logo del torneo de start.gg**, al guardar el lote se descarga el
-logo del torneo y se crea en Thumbnail Generator el estilo `startgg`. Ese estilo usa el
-marco estándar de la app con el fondo y los colores del estilo elegido. Antes de modificar
-`tournaments.json` por primera vez, se guarda una copia como `tournaments.json.antes-exportador`.
+El exportador solo usa los estilos (fondos, logos y colores) que ya están configurados en
+Thumbnail Generator; no modifica la configuración de la app.
 
 Si no tienes token, pulsa **¿Cómo lo consigo?** en la ventana: abre
 https://start.gg/admin/profile/developer, donde se crea con "Create new token".
@@ -55,7 +53,7 @@ En `java/`. Solo usa la biblioteca estándar de Java 11 (Swing para la ventana).
 
 Sin ventana:
 
-    jre\bin\java.exe -jar "Exportador startgg.jar" --exportar <url-del-evento> GG lote.txt --resultados r.csv --logo
+    jre\bin\java.exe -jar "Exportador startgg.jar" --exportar <url-del-evento> GG lote.txt --resultados r.csv
 
 Pruebas: JUnit 5 en `java/src/test`.
 
@@ -79,6 +77,5 @@ Para generar el .exe en Windows:
 - `exportador_startgg/normalizador.py`: reglas (personajes por ID, DQ, byes y duplicados).
 - `exportador_startgg/personajes.py`: nombres de personajes de start.gg → nombres de la app.
 - `exportador_startgg/serializador.py` y `resultados.py`: archivos de salida.
-- `exportador_startgg/logo.py`: logo del torneo y estilo `startgg` para la app.
 - `exportador_startgg/ventana.py`: interfaz.
 - `docs/`: especificación de requisitos.

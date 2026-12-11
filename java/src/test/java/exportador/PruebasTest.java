@@ -173,45 +173,6 @@ class PruebasTest {
     }
 
     // --- logo y estilo ----------------------------------------------------------------
-    @Test void logoYEstilo(@TempDir Path tmp) throws Exception {
-        assertEquals(0.5, Logo.escala(m("width", 500.0, "height", 1000.0)));
-        assertEquals(1.0, Logo.escala(m("width", 824.0, "height", 824.0)));
-        assertEquals("assets/tournaments/logos/startgg_copa.jpg", Logo.rutaRelativa("copa", "https://images.start.gg/a/b.jpg?x=1"));
-        Path json = tmp.resolve("tournaments.json");
-        String original = "[{\"id\": \"GG\", \"name\": \"Gamer Guild\", \"thumbnailSettings\": [{\"game\": \"SSBU\", "
-            + "\"background\": \"fondo.png\", \"foreground\": {\"foregroundImage\": \"fg.png\", \"customForeground\": true, "
-            + "\"colors\": {\"primary\": \"#333333FF\"}, \"versus\": {\"scale\": 1.0, \"verticalOffset\": 0}}}]}]";
-        Files.write(json, original.getBytes(StandardCharsets.UTF_8));
-        assertEquals("startgg", Logo.crearEstilo(json, "GG", "assets/l.png", 0.5, "Copa"));
-        assertEquals("startgg", Logo.crearEstilo(json, "GG", "assets/l2.png", 1.0, "Copa 2"));
-        List<Object> datos = Json.arr(Json.parse(new String(Files.readAllBytes(json), StandardCharsets.UTF_8)));
-        assertEquals(2, datos.size());
-        assertEquals(Json.parse(original), l(datos.get(0)));
-        Map<String, Object> fg = Json.obj(Json.ruta(Json.arr(Json.obj(datos.get(1)).get("thumbnailSettings")).get(0), "foreground"));
-        assertEquals(Boolean.FALSE, fg.get("customForeground"));
-        assertEquals("assets/l2.png", Json.ruta(fg, "logo.image"));
-        assertEquals("#333333FF", Json.ruta(fg, "colors.primary"));
-        assertTrue(Files.exists(tmp.resolve("tournaments.json.antes-exportador")));
-    }
-
-    // --- JSON -----------------------------------------------------------------------
-    @Test void textoDelEstilo(@TempDir Path tmp) throws Exception {
-        Path json = tmp.resolve("text.json");
-        Files.write(json, "[{\"id\":\"weeklyl\",\"sizeTop\":90},{\"id\":\"GG\",\"sizeTop\":70,\"downOffsetTop\":[1,2]}]".getBytes(StandardCharsets.UTF_8));
-        Logo.crearTexto(json, "GG");
-        Logo.crearTexto(json, "GG");
-        List<Object> l = Json.arr(Json.parse(new String(Files.readAllBytes(json), StandardCharsets.UTF_8)));
-        assertEquals(3, l.size());
-        Map<String, Object> n = Json.obj(l.get(2));
-        assertEquals("startgg", n.get("id"));
-        assertEquals(70L, ((Number) n.get("sizeTop")).longValue());
-        assertEquals("GG", Json.str(Json.obj(l.get(1)).get("id")));
-        assertTrue(Files.exists(tmp.resolve("text.json.antes-exportador")));
-        Path vacio = tmp.resolve("otro").resolve("text.json");
-        Logo.crearTexto(vacio, "GG");
-        assertEquals(2, ((List<?>) Json.obj(Json.arr(Json.parse(new String(Files.readAllBytes(vacio), StandardCharsets.UTF_8))).get(0)).get("downOffsetTop")).size());
-    }
-
     @Test void jsonIdaYVuelta() {
         String t = "{\"a\": [1, 2.5, true, null, \"x\\\"y\\u00f1\"], \"b\": {\"c\": 1.0}}";
         Object o = Json.parse(t);
