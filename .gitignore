@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv*/
+build/
+dist/
+*.spec
+# Nunca subir el token de start.gg
+auth-token.txt
+settings/
