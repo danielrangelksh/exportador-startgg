@@ -88,11 +88,16 @@ public final class Titulos {
         return n;
     }
 
-    /** Ruta del archivo de títulos junto al lote: "X.txt" → "X - titulos YouTube.txt". */
+    /**
+     * Ruta del archivo de títulos junto al lote: "lote X.txt" → "titulos YouTube X.txt".
+     * El nombre no empieza con "lote" para no confundirlo con el lote al cargarlo en
+     * Thumbnail Generator.
+     */
     public static Path rutaJunto(Path lote) {
         String n = lote.getFileName().toString();
         String base = n.toLowerCase(Locale.ROOT).endsWith(".txt") ? n.substring(0, n.length() - 4) : n;
-        return lote.resolveSibling(base + " - titulos YouTube.txt");
+        if (base.toLowerCase(Locale.ROOT).startsWith("lote")) base = base.substring(4).replaceAll("^[ _-]+", "");
+        return lote.resolveSibling(base.isEmpty() ? "titulos YouTube.txt" : "titulos YouTube " + base + ".txt");
     }
 
     public static void guardar(Path ruta, String contenido) throws IOException {

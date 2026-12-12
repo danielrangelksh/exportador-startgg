@@ -38,7 +38,7 @@ USARLO
 3. Pulsa "Guardar lote (.txt)".
 4. En Thumbnail Generator usa File > Generate thumbnails from file y elige
    ese .txt. Se usan el fondo, el logo y los colores del estilo que elegiste.
-5. Junto al .txt se guarda otro archivo terminado en "- titulos YouTube.txt",
+5. Junto al lote se guarda otro archivo que empieza con "titulos YouTube",
    con un título por set en el mismo orden que las miniaturas, por ejemplo:
       Gamer Guild #2: Braixen (Steve / Pikachu) Vs El Donche (Pyra & Mythra) | Losers Final
    Entre paréntesis van todos los personajes que usó cada jugador en el set.

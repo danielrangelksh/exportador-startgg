@@ -463,8 +463,9 @@ public final class Ventana extends JFrame {
         }
         estado.setText("Guardado: " + f.getName());
         JOptionPane.showMessageDialog(this, "Archivo guardado.\n\nEn Thumbnail Generator usa File → Generate thumbnails "
-            + "from file y elige este archivo.\n\nLos títulos para YouTube (uno por set, en el mismo orden) quedaron en:\n"
-            + rutaTitulos.getFileName(), "Listo", JOptionPane.INFORMATION_MESSAGE);
+            + "from file y elige este archivo:\n" + f.getName()
+            + "\n\nLos títulos para YouTube (uno por set, en el mismo orden) quedaron en:\n"
+            + rutaTitulos.getFileName() + "\n(ese es solo para copiar a YouTube, no lo cargues en Thumbnail Generator)", "Listo", JOptionPane.INFORMATION_MESSAGE);
     }
 
     void guardarResultados() {
@@ -511,7 +512,7 @@ public final class Ventana extends JFrame {
 
     /**
      * Uso sin ventana: --exportar URL ESTILO SALIDA.txt [--resultados R.csv]
-     * (también guarda "SALIDA - titulos YouTube.txt")
+     * (también guarda "titulos YouTube SALIDA.txt")
      * (lee el token de settings/startgg/auth-token.txt).
      */
     static int exportar(String[] args) throws Exception {

@@ -107,7 +107,8 @@ class PruebasTest {
     }
 
     @Test void archivoDeTitulosJuntoAlLote(@TempDir Path tmp) {
-        assertEquals(tmp.resolve("lote GG - titulos YouTube.txt"), Titulos.rutaJunto(tmp.resolve("lote GG.txt")));
+        assertEquals(tmp.resolve("titulos YouTube GG.txt"), Titulos.rutaJunto(tmp.resolve("lote GG.txt")));
+        assertEquals(tmp.resolve("titulos YouTube final.txt"), Titulos.rutaJunto(tmp.resolve("final.txt")));
         Enfrentamiento a = e("Ana", "Beto", new ArrayList<>(), new ArrayList<>(), "Grand Final");
         a.nombresPersonajes1 = Arrays.asList("Fox", "Falco");
         assertEquals("T: Ana (Fox / Falco) Vs Beto | Grand Final\r\nT: Ana (Fox / Falco) Vs Beto | Grand Final\r\n",
