@@ -85,12 +85,12 @@ class PruebasTest {
     }
 
     // --- títulos de YouTube ---------------------------------------------------------
-    @Test void tituloConPersonajeMasUsado() {
+    @Test void tituloConTodosLosPersonajes() {
         Map<String, Object> s = set(5, l(slot(10, "Braixen", 3.0), slot(20, "El Donche", 1.0)),
             l(juego(10L, "Steve", 20L, "Pyra & Mythra"), juego(10L, "Pokémon Trainer", 20L, "Mr. Game & Watch"),
               juego(10L, "Pokémon Trainer", 20L, "Pyra & Mythra")), "Losers Final");
         Enfrentamiento e = Normalizador.procesar(Arrays.asList(s), "ssbu", false).exportados.get(0);
-        assertEquals("Gamer Guild #2: Braixen (Pokémon Trainer) Vs El Donche (Pyra & Mythra) | Losers Final",
+        assertEquals("Gamer Guild #2: Braixen (Steve / Pokémon Trainer) Vs El Donche (Pyra & Mythra / Mr. Game & Watch) | Losers Final",
             Titulos.titulo("Gamer Guild #2", e));
     }
 
@@ -109,8 +109,8 @@ class PruebasTest {
     @Test void archivoDeTitulosJuntoAlLote(@TempDir Path tmp) {
         assertEquals(tmp.resolve("lote GG - titulos YouTube.txt"), Titulos.rutaJunto(tmp.resolve("lote GG.txt")));
         Enfrentamiento a = e("Ana", "Beto", new ArrayList<>(), new ArrayList<>(), "Grand Final");
-        a.principal1 = "Fox";
-        assertEquals("T: Ana (Fox) Vs Beto | Grand Final\r\nT: Ana (Fox) Vs Beto | Grand Final\r\n",
+        a.nombresPersonajes1 = Arrays.asList("Fox", "Falco");
+        assertEquals("T: Ana (Fox / Falco) Vs Beto | Grand Final\r\nT: Ana (Fox / Falco) Vs Beto | Grand Final\r\n",
             Titulos.generar("T", Arrays.asList(a, a)));
     }
 

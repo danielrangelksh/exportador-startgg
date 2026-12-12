@@ -14,7 +14,8 @@ import java.util.Map;
 /**
  * Títulos de YouTube, uno por set y en el mismo orden que el lote:
  * "Torneo: Jugador1 (Personaje) Vs Jugador2 (Personaje) | Ronda".
- * El personaje es el más usado en el set; si no hay datos se omite el paréntesis.
+ * Entre paréntesis van todos los personajes que usó cada jugador en el set, en el orden
+ * en que aparecieron y separados por " / "; si no hay datos se omite el paréntesis.
  * La ronda va con su nombre completo (start.gg ya la da así; las siglas se expanden).
  */
 public final class Titulos {
@@ -49,16 +50,25 @@ public final class Titulos {
         return r;
     }
 
-    private static String jugador(String nombre, String personaje) {
-        String n = limpiar(nombre), p = limpiar(personaje);
-        return p.isEmpty() ? n : n + " (" + p + ")";
+    private static String jugador(String nombre, List<String> personajes) {
+        StringBuilder p = new StringBuilder();
+        if (personajes != null) {
+            for (String x : personajes) {
+                String c = limpiar(x);
+                if (c.isEmpty()) continue;
+                if (p.length() > 0) p.append(" / ");
+                p.append(c);
+            }
+        }
+        String n = limpiar(nombre);
+        return p.length() == 0 ? n : n + " (" + p + ")";
     }
 
     public static String titulo(String torneo, Enfrentamiento e) {
         StringBuilder b = new StringBuilder();
         String t = limpiar(torneo);
         if (!t.isEmpty()) b.append(t).append(": ");
-        b.append(jugador(e.nombre1, e.principal1)).append(" Vs ").append(jugador(e.nombre2, e.principal2));
+        b.append(jugador(e.nombre1, e.nombresPersonajes1)).append(" Vs ").append(jugador(e.nombre2, e.nombresPersonajes2));
         String r = rondaCompleta(e.ronda);
         if (!r.isEmpty()) b.append(" | ").append(r);
         return b.toString();

@@ -13,8 +13,6 @@ public final class Modelo {
         public String setId, nombre1, nombre2, ronda, fase;
         public List<String> personajes1 = new ArrayList<>(), personajes2 = new ArrayList<>();
         public List<String> nombresPersonajes1 = new ArrayList<>(), nombresPersonajes2 = new ArrayList<>();
-        /** Personaje más usado en el set, con su nombre de start.gg (null si no hay datos). */
-        public String principal1, principal2;
         public Integer marcador1, marcador2, ganador, juegos;
         public boolean dq;
     }

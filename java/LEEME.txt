@@ -40,8 +40,8 @@ USARLO
    ese .txt. Se usan el fondo, el logo y los colores del estilo que elegiste.
 5. Junto al .txt se guarda otro archivo terminado en "- titulos YouTube.txt",
    con un título por set en el mismo orden que las miniaturas, por ejemplo:
-      Gamer Guild #2: Braixen (Pokémon Trainer) Vs El Donche (Steve) | Losers Final
-   El personaje entre paréntesis es el que más usó cada jugador en el set.
+      Gamer Guild #2: Braixen (Steve / Pikachu) Vs El Donche (Pyra & Mythra) | Losers Final
+   Entre paréntesis van todos los personajes que usó cada jugador en el set.
    También los ves en la pestaña "Títulos de YouTube" para copiarlos.
 6. Si quieres la tabla de resultados, pulsa "Guardar resultados (Excel)".
 
