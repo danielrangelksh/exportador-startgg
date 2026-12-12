@@ -84,6 +84,36 @@ class PruebasTest {
         assertEquals(Arrays.asList("marth"), e.personajes2);
     }
 
+    // --- títulos de YouTube ---------------------------------------------------------
+    @Test void tituloConPersonajeMasUsado() {
+        Map<String, Object> s = set(5, l(slot(10, "Braixen", 3.0), slot(20, "El Donche", 1.0)),
+            l(juego(10L, "Steve", 20L, "Pyra & Mythra"), juego(10L, "Pokémon Trainer", 20L, "Mr. Game & Watch"),
+              juego(10L, "Pokémon Trainer", 20L, "Pyra & Mythra")), "Losers Final");
+        Enfrentamiento e = Normalizador.procesar(Arrays.asList(s), "ssbu", false).exportados.get(0);
+        assertEquals("Gamer Guild #2: Braixen (Pokémon Trainer) Vs El Donche (Pyra & Mythra) | Losers Final",
+            Titulos.titulo("Gamer Guild #2", e));
+    }
+
+    @Test void tituloSinPersonajesNiRonda() {
+        Enfrentamiento e = e("Ana", "Beto", new ArrayList<>(), new ArrayList<>(), null);
+        assertEquals("GG: Ana Vs Beto", Titulos.titulo("GG", e));
+    }
+
+    @Test void rondaConNombreCompleto() {
+        assertEquals("Losers Final", Titulos.rondaCompleta("LF"));
+        assertEquals("Grand Final Reset", Titulos.rondaCompleta("GFR"));
+        assertEquals("Winners Round 2", Titulos.rondaCompleta("WR2"));
+        assertEquals("Winners Semi-Final", Titulos.rondaCompleta("Winners Semi-Final"));
+    }
+
+    @Test void archivoDeTitulosJuntoAlLote(@TempDir Path tmp) {
+        assertEquals(tmp.resolve("lote GG - titulos YouTube.txt"), Titulos.rutaJunto(tmp.resolve("lote GG.txt")));
+        Enfrentamiento a = e("Ana", "Beto", new ArrayList<>(), new ArrayList<>(), "Grand Final");
+        a.principal1 = "Fox";
+        assertEquals("T: Ana (Fox) Vs Beto | Grand Final\r\nT: Ana (Fox) Vs Beto | Grand Final\r\n",
+            Titulos.generar("T", Arrays.asList(a, a)));
+    }
+
     @Test void exclusionesYDuplicados() {
         Map<String, Object> noJugado = setSimple(2); noJugado.put("state", 1L);
         Map<String, Object> bye = set(3, l(slot(10, "Ana", null), m("entrant", null)), l(), "R1");

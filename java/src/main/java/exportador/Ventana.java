@@ -78,6 +78,7 @@ public final class Ventana extends JFrame {
     private final JLabel estado = new JLabel("Pega la URL del torneo y pulsa Buscar eventos.");
     private final JTextArea vista = new JTextArea();
     private final JTextArea informeTxt = new JTextArea();
+    private final JTextArea titulosTxt = new JTextArea();
 
     private List<Map<String, Object>> eventos = new ArrayList<>();
     private ResultadoSets resultado;
@@ -148,8 +149,11 @@ public final class Ventana extends JFrame {
         informeTxt.setEditable(false);
         informeTxt.setLineWrap(true);
         informeTxt.setWrapStyleWord(true);
+        titulosTxt.setFont(mono);
+        titulosTxt.setEditable(false);
         JTabbedPane pest = new JTabbedPane();
         pest.addTab("Vista previa del archivo", new JScrollPane(vista));
+        pest.addTab("Títulos de YouTube", new JScrollPane(titulosTxt));
         pest.addTab("Informe y avisos", new JScrollPane(informeTxt));
         c = new GridBagConstraints();
         c.gridx = 0; c.gridy = fila; c.gridwidth = 2; c.weightx = 1; c.weighty = 1; c.fill = GridBagConstraints.BOTH;
@@ -398,6 +402,10 @@ public final class Ventana extends JFrame {
             int n = filtrar(informe.exportados).size();
             vista.setText(contenido());
             vista.setCaretPosition(0);
+            List<Enfrentamiento> enLote = filtrar(informe.exportados);
+            titulosTxt.setText(Titulos.generar(resultado.torneo, enLote).replace("\r\n", "\n"));
+            titulosTxt.setCaretPosition(0);
+            int largos = Titulos.largos(resultado.torneo, enLote);
             Map<String, Integer> motivos = new TreeMap<>();
             for (Exclusion x : informe.excluidos) motivos.merge(x.motivo, 1, Integer::sum);
             StringBuilder b = new StringBuilder();
@@ -408,6 +416,10 @@ public final class Ventana extends JFrame {
             b.append("Exportables: ").append(informe.exportados.size()).append("; con los filtros: ").append(n).append('\n');
             for (Map.Entry<String, Integer> m : motivos.entrySet()) {
                 b.append("Omitidos (").append(m.getKey()).append("): ").append(m.getValue()).append('\n');
+            }
+            if (largos > 0) {
+                b.append("Títulos de YouTube con más de ").append(Titulos.LIMITE_YOUTUBE)
+                    .append(" caracteres (YouTube los rechaza, acórtalos a mano): ").append(largos).append('\n');
             }
             if (!informe.advertencias.isEmpty()) {
                 b.append("\nAvisos:\n");
@@ -441,15 +453,18 @@ public final class Ventana extends JFrame {
     void guardarLote() {
         File f = elegirArchivo("Guardar lote", nombreArchivo("lote"), "txt", "Texto");
         if (f == null) return;
+        Path rutaTitulos = Titulos.rutaJunto(f.toPath());
         try {
             Serializador.guardar(f.toPath(), contenido());
+            Titulos.guardar(rutaTitulos, Titulos.generar(resultado.torneo, filtrar(informe.exportados)));
         } catch (Exception e) {
             error("No se pudo guardar", "¿Está abierto en otro programa?\n" + e.getMessage());
             return;
         }
         estado.setText("Guardado: " + f.getName());
         JOptionPane.showMessageDialog(this, "Archivo guardado.\n\nEn Thumbnail Generator usa File → Generate thumbnails "
-            + "from file y elige este archivo.", "Listo", JOptionPane.INFORMATION_MESSAGE);
+            + "from file y elige este archivo.\n\nLos títulos para YouTube (uno por set, en el mismo orden) quedaron en:\n"
+            + rutaTitulos.getFileName(), "Listo", JOptionPane.INFORMATION_MESSAGE);
     }
 
     void guardarResultados() {
@@ -472,6 +487,7 @@ public final class Ventana extends JFrame {
     JPasswordField campoToken() { return token; }
     JTextArea vistaPrevia() { return vista; }
     JTextArea informe() { return informeTxt; }
+    JTextArea titulos() { return titulosTxt; }
     JLabel estado() { return estado; }
     JComboBox<String> comboEstilo() { return estilo; }
     JTextField campoJugador() { return jugador; }
@@ -495,6 +511,7 @@ public final class Ventana extends JFrame {
 
     /**
      * Uso sin ventana: --exportar URL ESTILO SALIDA.txt [--resultados R.csv]
+     * (también guarda "SALIDA - titulos YouTube.txt")
      * (lee el token de settings/startgg/auth-token.txt).
      */
     static int exportar(String[] args) throws Exception {
@@ -521,6 +538,7 @@ public final class Ventana extends JFrame {
         Informe inf = Normalizador.procesar(res.sets, "ssbu", false);
         String dim = estiloId;
         Serializador.guardar(Paths.get(salida), Serializador.serializar(new Cabecera(dim, "ssbu", res.evento, "render"), inf.exportados));
+        Titulos.guardar(Titulos.rutaJunto(Paths.get(salida)), Titulos.generar(res.torneo, inf.exportados));
         if (resultadosCsv != null) Resultados.guardar(Paths.get(resultadosCsv), inf.todos);
         Map<String, Integer> motivos = new TreeMap<>();
         for (Exclusion x : inf.excluidos) motivos.merge(x.motivo, 1, Integer::sum);

@@ -73,9 +73,10 @@ public final class Normalizador {
         List<Object> juegos = Json.arr(set.get("games"));
         e.juegos = juegos.isEmpty() ? null : juegos.size();
         Map<String, List<String>> urls = new LinkedHashMap<>(), originales = new LinkedHashMap<>();
-        Map<String, Map<String, Integer>> conteo = new LinkedHashMap<>();
+        Map<String, Map<String, Integer>> conteo = new LinkedHashMap<>(), conteoNombres = new LinkedHashMap<>();
         for (String id : new String[]{id1, id2}) {
             urls.put(id, new ArrayList<>()); originales.put(id, new ArrayList<>()); conteo.put(id, new LinkedHashMap<>());
+            conteoNombres.put(id, new LinkedHashMap<>());
         }
         int sinDatos = 0;
         for (Object j : juegos) {
@@ -91,6 +92,7 @@ public final class Normalizador {
                 }
                 if (nom == null || nom.isEmpty()) continue;
                 if (!originales.get(eid).contains(nom)) originales.get(eid).add(nom);
+                conteoNombres.get(eid).merge(nom, 1, Integer::sum);
                 String url = Personajes.convertir(nom, juego, avisos);
                 conteo.get(eid).merge(url, 1, Integer::sum);
                 if (!urls.get(eid).contains(url)) urls.get(eid).add(url);
@@ -112,12 +114,23 @@ public final class Normalizador {
         e.personajes2 = urls.get(id2);
         e.nombresPersonajes1 = originales.get(id1);
         e.nombresPersonajes2 = originales.get(id2);
+        e.principal1 = masUsado(conteoNombres.get(id1));
+        e.principal2 = masUsado(conteoNombres.get(id2));
         if (e.personajes1.isEmpty() || e.personajes2.isEmpty()) {
             avisos.add("Set " + setId + ": sin personajes para algún participante; random.");
         }
         if (e.marcador1 == null || e.marcador2 == null) avisos.add("Set " + setId + ": marcador ausente.");
         if (e.ronda == null) avisos.add("Set " + setId + ": ronda ausente; queda vacía.");
         return e;
+    }
+
+    /** Clave con más usos; en empate, la primera que apareció. */
+    static String masUsado(Map<String, Integer> conteo) {
+        String mejor = null;
+        for (Map.Entry<String, Integer> x : conteo.entrySet()) {
+            if (mejor == null || x.getValue() > conteo.get(mejor)) mejor = x.getKey();
+        }
+        return mejor;
     }
 
     /** Normaliza, elimina duplicados por ID y mantiene el orden de llegada. */

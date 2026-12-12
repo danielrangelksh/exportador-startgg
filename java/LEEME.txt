@@ -3,7 +3,8 @@
 
 Sirve para sacar todos los sets de un torneo de start.gg y convertirlos en el
 archivo .txt que Thumbnail Generator usa para crear las miniaturas en lote.
-También guarda los resultados completos en un archivo que se abre con Excel.
+También guarda los resultados completos en un archivo que se abre con Excel,
+y los títulos listos para YouTube de cada set.
 
 No hay que instalar nada: usa el Java que ya viene con Thumbnail Generator.
 
@@ -37,7 +38,12 @@ USARLO
 3. Pulsa "Guardar lote (.txt)".
 4. En Thumbnail Generator usa File > Generate thumbnails from file y elige
    ese .txt. Se usan el fondo, el logo y los colores del estilo que elegiste.
-5. Si quieres la tabla de resultados, pulsa "Guardar resultados (Excel)".
+5. Junto al .txt se guarda otro archivo terminado en "- titulos YouTube.txt",
+   con un título por set en el mismo orden que las miniaturas, por ejemplo:
+      Gamer Guild #2: Braixen (Pokémon Trainer) Vs El Donche (Steve) | Losers Final
+   El personaje entre paréntesis es el que más usó cada jugador en el set.
+   También los ves en la pestaña "Títulos de YouTube" para copiarlos.
+6. Si quieres la tabla de resultados, pulsa "Guardar resultados (Excel)".
 
 
 SI ALGO FALLA
