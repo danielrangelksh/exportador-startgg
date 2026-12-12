@@ -4,6 +4,10 @@ Aplicación de escritorio que toma la URL de un torneo o bracket de start.gg y g
 
 - **Lote para thumbnails (.txt):** el archivo de *Thumbnail Generator* (File → Generate
   thumbnails from file), con una línea por set: jugadores, personajes y ronda.
+- **Títulos de YouTube (.txt):** junto al lote, `<lote> - titulos YouTube.txt`, un título por
+  set en el mismo orden: `Torneo: Jugador1 (personaje) Vs Jugador2 (personaje) | Ronda`
+  (personaje más usado en el set y ronda con nombre completo). También en la pestaña
+  **Títulos de YouTube**.
 - **Resultados (CSV para Excel):** todas las peleas, incluidas las DQ, con marcador,
   ganador, personajes, juegos, fase y ronda.
 
