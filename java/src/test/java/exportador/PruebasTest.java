@@ -115,6 +115,30 @@ class PruebasTest {
             Titulos.generar("T", Arrays.asList(a, a)));
     }
 
+    @Test void nombreQueUsaThumbnailGenerator() {
+        assertEquals("UrQte-robin1--Ar|jay-byleth1--Losers-20_02_20XX.png".replace("|", "_"),
+            Renombrar.nombreDeLaApp("UrQte;Ar|jay;robin,sephiroth;byleth;1;1;Losers", "20/02/20XX"));
+    }
+
+    @Test void tituloComoNombreDeArchivo() {
+        assertEquals("Gamer Guild #2 - Braixen (Steve, Pikachu) Vs Ansy (Steve) - Grand Final.png",
+            Renombrar.nombreArchivo("Gamer Guild #2: Braixen (Steve / Pikachu) Vs Ansy (Steve) | Grand Final"));
+        assertEquals("A - B Vs C.png", Renombrar.nombreArchivo("A: B Vs C?*."));
+    }
+
+    @Test void renombrarImagenes(@TempDir Path tmp) throws Exception {
+        Path lote = tmp.resolve("lote X.txt"), carpeta = Files.createDirectory(tmp.resolve("generated_thumbnails"));
+        Files.write(lote, "GG;ssbu;1V1 Online;render\nAna;Beto;fox,falco;marth;1;1;Grand Final\nCe;Di;random;rob;1;1;Losers Final\n"
+            .getBytes(StandardCharsets.UTF_8));
+        Files.write(Titulos.rutaJunto(lote), "T: Ana (Fox / Falco) Vs Beto (Marth) | Grand Final\r\nT: Ce Vs Di (R.O.B.) | Losers Final\r\n"
+            .getBytes(StandardCharsets.UTF_8));
+        Files.write(carpeta.resolve("Ana-fox1--Beto-marth1--Grand Final-1V1 Online.png"), new byte[]{1});
+        Renombrar.Resultado r = Renombrar.renombrar(lote, Titulos.rutaJunto(lote), carpeta);
+        assertEquals(Arrays.asList("T - Ana (Fox, Falco) Vs Beto (Marth) - Grand Final.png"), r.renombrados);
+        assertEquals(1, r.noEncontrados.size());
+        assertTrue(Files.exists(carpeta.resolve("T - Ana (Fox, Falco) Vs Beto (Marth) - Grand Final.png")));
+    }
+
     @Test void exclusionesYDuplicados() {
         Map<String, Object> noJugado = setSimple(2); noJugado.put("state", 1L);
         Map<String, Object> bye = set(3, l(slot(10, "Ana", null), m("entrant", null)), l(), "R1");
