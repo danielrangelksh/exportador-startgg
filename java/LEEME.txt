@@ -55,11 +55,11 @@ Cada título se ve así:
    Gamer Guild #2: Braixen (Steve / Pikachu) Vs El Donche (Aegis) | Losers Final
 Entre paréntesis van todos los personajes que usó cada jugador en el set, y la
 ronda va con su nombre completo. Como YouTube permite solo 100 caracteres, los
-personajes de nombre largo van abreviados: Donkey Kong = DK, Zero Suit Samus =
-ZSS, Pyra & Mythra = Aegis, Captain Falcon = C.Falcon, Mr. Game & Watch = G&W,
-Pokémon Trainer = PT, King K. Rool = K.Rool, Banjo & Kazooie = Banjo,
-Rosalina & Luma = Rosalina, Wii Fit Trainer = Wii Fit, Mii Swordfighter =
-Mii Sword. Si aun así un título pasa de 100, la pestaña "Informe y avisos" lo
+personajes de nombre largo van abreviados como en los títulos de los
+grandes torneos: Donkey Kong = DK, Zero Suit Samus = ZSS, Captain Falcon =
+C.Falcon, Pyra & Mythra = Aegis, Mr. Game & Watch = Game & Watch,
+King K. Rool = KKR, R.O.B. = ROB, Rosalina & Luma = Rosalina,
+Banjo & Kazooie = Banjo. Si aun así un título pasa de 100, la pestaña "Informe y avisos" lo
 indica para que lo acortes a mano. También puedes verlos y copiarlos en la
 pestaña "Títulos de YouTube" de la ventana.
 

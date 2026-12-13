@@ -90,7 +90,7 @@ class PruebasTest {
             l(juego(10L, "Steve", 20L, "Pyra & Mythra"), juego(10L, "Pokémon Trainer", 20L, "Mr. Game & Watch"),
               juego(10L, "Pokémon Trainer", 20L, "Pyra & Mythra")), "Losers Final");
         Enfrentamiento e = Normalizador.procesar(Arrays.asList(s), "ssbu", false).exportados.get(0);
-        assertEquals("Gamer Guild #2: Braixen (Steve / PT) Vs El Donche (Aegis / G&W) | Losers Final",
+        assertEquals("Gamer Guild #2: Braixen (Steve / Pokémon Trainer) Vs El Donche (Aegis / Game & Watch) | Losers Final",
             Titulos.titulo("Gamer Guild #2", e));
     }
 

@@ -34,12 +34,12 @@ public final class Titulos {
             {"LF", "Losers Final"}, {"LSF", "Losers Semi-Final"}, {"LQF", "Losers Quarter-Final"},
         };
         for (String[] x : s) SIGLAS.put(x[0], x[1]);
+        // Según títulos reales de sets en YouTube (VGBootCamp, S Factor, Collision...) y lo pedido por Daniel.
         String[][] c = {
-            {"Donkey Kong", "DK"}, {"Zero Suit Samus", "ZSS"}, {"Pyra & Mythra", "Aegis"},
-            {"Pyra/Mythra", "Aegis"}, {"Captain Falcon", "C.Falcon"},
-            {"Mr. Game & Watch", "G&W"}, {"Pokémon Trainer", "PT"}, {"King K. Rool", "K.Rool"},
-            {"Banjo & Kazooie", "Banjo"}, {"Rosalina & Luma", "Rosalina"}, {"Wii Fit Trainer", "Wii Fit"},
-            {"Mii Swordfighter", "Mii Sword"},
+            {"Donkey Kong", "DK"}, {"Zero Suit Samus", "ZSS"}, {"Captain Falcon", "C.Falcon"},
+            {"Pyra & Mythra", "Aegis"}, {"Pyra/Mythra", "Aegis"},
+            {"Mr. Game & Watch", "Game & Watch"}, {"King K. Rool", "KKR"}, {"R.O.B.", "ROB"},
+            {"Rosalina & Luma", "Rosalina"}, {"Banjo & Kazooie", "Banjo"},
         };
         for (String[] x : c) CORTOS.put(x[0].toLowerCase(Locale.ROOT), x[1]);
     }
