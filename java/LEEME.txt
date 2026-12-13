@@ -52,9 +52,15 @@ YouTube de cada set, en el mismo orden que las miniaturas. Por ejemplo:
    titulos YouTube Domingo express 5 1V1 Online.txt <- este es solo para YouTube
 
 Cada título se ve así:
-   Gamer Guild #2: Braixen (Steve / Pikachu) Vs El Donche (Pyra & Mythra) | Losers Final
+   Gamer Guild #2: Braixen (Steve / Pikachu) Vs El Donche (Aegis) | Losers Final
 Entre paréntesis van todos los personajes que usó cada jugador en el set, y la
-ronda va con su nombre completo. También puedes verlos y copiarlos en la
+ronda va con su nombre completo. Como YouTube permite solo 100 caracteres, los
+personajes de nombre largo van abreviados: Donkey Kong = DK, Zero Suit Samus =
+ZSS, Pyra & Mythra = Aegis, Captain Falcon = C.Falcon, Mr. Game & Watch = G&W,
+Pokémon Trainer = PT, King K. Rool = K.Rool, Banjo & Kazooie = Banjo,
+Rosalina & Luma = Rosalina, Wii Fit Trainer = Wii Fit, Mii Swordfighter =
+Mii Sword. Si aun así un título pasa de 100, la pestaña "Informe y avisos" lo
+indica para que lo acortes a mano. También puedes verlos y copiarlos en la
 pestaña "Títulos de YouTube" de la ventana.
 
 No cargues el archivo "titulos YouTube" en Thumbnail Generator: da error.
