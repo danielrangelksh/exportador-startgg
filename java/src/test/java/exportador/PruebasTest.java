@@ -90,13 +90,20 @@ class PruebasTest {
             l(juego(10L, "Steve", 20L, "Pyra & Mythra"), juego(10L, "Pokémon Trainer", 20L, "Mr. Game & Watch"),
               juego(10L, "Pokémon Trainer", 20L, "Pyra & Mythra")), "Losers Final");
         Enfrentamiento e = Normalizador.procesar(Arrays.asList(s), "ssbu", false).exportados.get(0);
-        assertEquals("Gamer Guild #2: Braixen (Steve / Pokémon Trainer) Vs El Donche (Pyra & Mythra / Mr. Game & Watch) | Losers Final",
+        assertEquals("Gamer Guild #2: Braixen (Steve / Pokémon Trainer) Vs El Donche (Aegis / Game & Watch) | Losers Final",
             Titulos.titulo("Gamer Guild #2", e));
     }
 
     @Test void tituloSinPersonajesNiRonda() {
         Enfrentamiento e = e("Ana", "Beto", new ArrayList<>(), new ArrayList<>(), null);
         assertEquals("GG: Ana Vs Beto", Titulos.titulo("GG", e));
+    }
+
+    @Test void personajesAbreviados() {
+        Enfrentamiento e = e("A", "B", new ArrayList<>(), new ArrayList<>(), "Grand Final");
+        e.nombresPersonajes1 = Arrays.asList("Donkey Kong", "Zero Suit Samus");
+        e.nombresPersonajes2 = Arrays.asList("Captain Falcon", "Pyra & Mythra", "Steve");
+        assertEquals("T: A (DK / ZSS) Vs B (C.Falcon / Aegis / Steve) | Grand Final", Titulos.titulo("T", e));
     }
 
     @Test void rondaConNombreCompleto() {

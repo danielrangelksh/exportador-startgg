@@ -24,6 +24,9 @@ public final class Titulos {
 
     private static final Map<String, String> SIGLAS = new HashMap<>();
 
+    /** Abreviaciones de personajes de nombre largo, para no pasar el límite de YouTube. */
+    private static final Map<String, String> CORTOS = new HashMap<>();
+
     static {
         String[][] s = {
             {"GF", "Grand Final"}, {"GFR", "Grand Final Reset"}, {"GF2", "Grand Final Reset"},
@@ -31,6 +34,14 @@ public final class Titulos {
             {"LF", "Losers Final"}, {"LSF", "Losers Semi-Final"}, {"LQF", "Losers Quarter-Final"},
         };
         for (String[] x : s) SIGLAS.put(x[0], x[1]);
+        // Según títulos reales de sets en YouTube (VGBootCamp, S Factor, Collision...) y lo pedido por Daniel.
+        String[][] c = {
+            {"Donkey Kong", "DK"}, {"Zero Suit Samus", "ZSS"}, {"Captain Falcon", "C.Falcon"},
+            {"Pyra & Mythra", "Aegis"}, {"Pyra/Mythra", "Aegis"},
+            {"Mr. Game & Watch", "Game & Watch"}, {"King K. Rool", "KKR"}, {"R.O.B.", "ROB"},
+            {"Rosalina & Luma", "Rosalina"}, {"Banjo & Kazooie", "Banjo"},
+        };
+        for (String[] x : c) CORTOS.put(x[0].toLowerCase(Locale.ROOT), x[1]);
     }
 
     private Titulos() { }
@@ -50,11 +61,17 @@ public final class Titulos {
         return r;
     }
 
+    /** Nombre corto del personaje si tiene abreviación; si no, el mismo nombre. */
+    public static String personajeCorto(String nombre) {
+        String n = limpiar(nombre);
+        return CORTOS.getOrDefault(n.toLowerCase(Locale.ROOT), n);
+    }
+
     private static String jugador(String nombre, List<String> personajes) {
         StringBuilder p = new StringBuilder();
         if (personajes != null) {
             for (String x : personajes) {
-                String c = limpiar(x);
+                String c = personajeCorto(x);
                 if (c.isEmpty()) continue;
                 if (p.length() > 0) p.append(" / ");
                 p.append(c);
