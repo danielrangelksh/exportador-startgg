@@ -20,6 +20,7 @@ public final class Renombrar {
     public static final class Resultado {
         public final List<String> renombrados = new ArrayList<>();
         public final List<String> noEncontrados = new ArrayList<>();
+        public int yaRenombradas;
     }
 
     private static String primero(String lista) {
@@ -61,13 +62,26 @@ public final class Renombrar {
         return r;
     }
 
-    /** La imagen en la carpeta o en una subcarpeta (por si la app guarda por torneo). */
-    static Path buscar(Path carpeta, String nombre) throws IOException {
-        Path directo = carpeta.resolve(nombre);
-        if (Files.isRegularFile(directo)) return directo;
+    /**
+     * Patrón del nombre que da la app. Para algunos personajes (Bowser Jr., Kazuya, Joker,
+     * Cloud, Corrin…) la app agrega al nombre el número de render antes del alt, así que
+     * después del personaje se acepta cualquier número.
+     */
+    public static java.util.regex.Pattern patron(String linea, String fecha) {
+        String[] c = linea.split(";", -1);
+        if (c.length < 7) return null;
+        return java.util.regex.Pattern.compile(
+            java.util.regex.Pattern.quote(jugador(c[0]) + "-" + primero(c[2])) + "\\d*--"
+            + java.util.regex.Pattern.quote(jugador(c[1]) + "-" + primero(c[3])) + "\\d*--"
+            + java.util.regex.Pattern.quote(c[6] + "-" + fecha.replace("/", "_").replace(":", "_") + ".png"));
+    }
+
+    static List<Path> imagenes(Path carpeta) throws IOException {
         try (java.util.stream.Stream<Path> st = Files.walk(carpeta, 3)) {
-            return st.filter(x -> Files.isRegularFile(x) && x.getFileName().toString().equals(nombre))
-                .findFirst().orElse(null);
+            List<Path> r = new ArrayList<>();
+            st.filter(x -> Files.isRegularFile(x) && x.getFileName().toString().toLowerCase(java.util.Locale.ROOT).endsWith(".png"))
+                .forEach(r::add);
+            return r;
         }
     }
 
@@ -86,20 +100,31 @@ public final class Renombrar {
                 + ". Vuelve a guardar el lote desde el exportador.");
         }
         Resultado r = new Resultado();
+        List<Path> pngs = imagenes(carpeta);
+        java.util.Set<String> nombres = new java.util.HashSet<>();
+        for (Path x : pngs) nombres.add(x.getFileName().toString());
         for (int k = 0; k < sets.size(); k++) {
-            String original = nombreDeLaApp(sets.get(k), fecha);
-            Path origen = original == null ? null : buscar(carpeta, original);
+            String nuevo = nombreArchivo(t.get(k));
+            java.util.regex.Pattern pat = patron(sets.get(k), fecha);
+            Path origen = null;
+            if (pat != null) {
+                for (Path x : pngs) {
+                    if (pat.matcher(x.getFileName().toString()).matches()) { origen = x; break; }
+                }
+            }
             if (origen == null) {
-                r.noEncontrados.add(t.get(k));
+                if (nombres.contains(nuevo)) r.yaRenombradas++;
+                else r.noEncontrados.add(t.get(k));
                 continue;
             }
-            String nuevo = nombreArchivo(t.get(k));
+            pngs.remove(origen);
             Path dir = origen.getParent();
             Path destino = dir.resolve(nuevo);
             for (int n = 2; Files.exists(destino); n++) {
                 destino = dir.resolve(nuevo.substring(0, nuevo.length() - 4) + " (" + n + ").png");
             }
             Files.move(origen, destino);
+            nombres.add(destino.getFileName().toString());
             r.renombrados.add(destino.getFileName().toString());
         }
         return r;

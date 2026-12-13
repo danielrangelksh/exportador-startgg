@@ -137,6 +137,19 @@ class PruebasTest {
         assertEquals(Arrays.asList("T - Ana (Fox, Falco) Vs Beto (Marth) - Grand Final.png"), r.renombrados);
         assertEquals(1, r.noEncontrados.size());
         assertTrue(Files.exists(carpeta.resolve("T - Ana (Fox, Falco) Vs Beto (Marth) - Grand Final.png")));
+        // segunda pasada: no las vuelve a contar como faltantes
+        Renombrar.Resultado r2 = Renombrar.renombrar(lote, Titulos.rutaJunto(lote), carpeta);
+        assertEquals(1, r2.yaRenombradas);
+    }
+
+    @Test void renderAlternativoEnElNombre(@TempDir Path tmp) throws Exception {
+        Path lote = tmp.resolve("lote Y.txt"), carpeta = Files.createDirectories(tmp.resolve("generated_thumbnails/GG"));
+        Files.write(lote, "GG;ssbu;1V1 Online;render\nSnoobie-doo;Frutita;cloud;bowser_jr;1;1;Winners Round 1\n".getBytes(StandardCharsets.UTF_8));
+        Files.write(Titulos.rutaJunto(lote), "T: Snoobie-doo (Cloud) Vs Frutita (Bowser Jr.) | Winners Round 1\n".getBytes(StandardCharsets.UTF_8));
+        Files.write(carpeta.resolve("Snoobie-doo-cloud11--Frutita-bowser_jr11--Winners Round 1-1V1 Online.png"), new byte[]{1});
+        Renombrar.Resultado r = Renombrar.renombrar(lote, Titulos.rutaJunto(lote), tmp.resolve("generated_thumbnails"));
+        assertEquals(1, r.renombrados.size());
+        assertTrue(Files.exists(carpeta.resolve("T - Snoobie-doo (Cloud) Vs Frutita (Bowser Jr.) - Winners Round 1.png")));
     }
 
     @Test void exclusionesYDuplicados() {

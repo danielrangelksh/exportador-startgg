@@ -505,9 +505,10 @@ public final class Ventana extends JFrame {
             return;
         }
         StringBuilder b = new StringBuilder("Imágenes renombradas: " + r.renombrados.size() + "\n(en la carpeta generated_thumbnails)");
+        if (r.yaRenombradas > 0) b.append("\nYa tenían su título: ").append(r.yaRenombradas);
         if (!r.noEncontrados.isEmpty()) {
             b.append("\n\nNo encontré la imagen de ").append(r.noEncontrados.size())
-                .append(" set(s). ¿Ya las generaste con este lote o ya estaban renombradas?");
+                .append(" set(s). ¿Ya las generaste con este lote?");
             int k = 0;
             for (String t : r.noEncontrados) {
                 if (k++ == 5) { b.append("\n…"); break; }
