@@ -38,17 +38,53 @@ USARLO
 3. Pulsa "Guardar lote (.txt)".
 4. En Thumbnail Generator usa File > Generate thumbnails from file y elige
    ese .txt. Se usan el fondo, el logo y los colores del estilo que elegiste.
-5. Junto al lote se guarda otro archivo que empieza con "titulos YouTube",
-   con un título por set en el mismo orden que las miniaturas, por ejemplo:
-      Gamer Guild #2: Braixen (Steve / Pikachu) Vs El Donche (Pyra & Mythra) | Losers Final
-   Entre paréntesis van todos los personajes que usó cada jugador en el set.
-   También los ves en la pestaña "Títulos de YouTube" para copiarlos.
-   Ese archivo es solo para YouTube: no lo cargues en Thumbnail Generator.
-   Después de generar las imágenes, pulsa "Renombrar imágenes con títulos"
-   y elige el lote: cada imagen de generated_thumbnails pasa a llamarse como
-   su título (Windows no permite ":", "|" ni "/", así que se cambian por "-"
-   y ",").
+5. Junto al lote se guarda otro archivo que empieza con "titulos YouTube"
+   (ver la sección TÍTULOS DE YOUTUBE más abajo).
 6. Si quieres la tabla de resultados, pulsa "Guardar resultados (Excel)".
+
+
+TÍTULOS DE YOUTUBE
+------------------
+Al guardar el lote, el programa también guarda un archivo con el título de
+YouTube de cada set, en el mismo orden que las miniaturas. Por ejemplo:
+
+   lote Domingo express 5 1V1 Online.txt            <- este va a Thumbnail Generator
+   titulos YouTube Domingo express 5 1V1 Online.txt <- este es solo para YouTube
+
+Cada título se ve así:
+   Gamer Guild #2: Braixen (Steve / Pikachu) Vs El Donche (Pyra & Mythra) | Losers Final
+Entre paréntesis van todos los personajes que usó cada jugador en el set, y la
+ronda va con su nombre completo. También puedes verlos y copiarlos en la
+pestaña "Títulos de YouTube" de la ventana.
+
+No cargues el archivo "titulos YouTube" en Thumbnail Generator: da error.
+
+
+PONERLE EL TÍTULO A CADA IMAGEN
+-------------------------------
+Thumbnail Generator guarda cada imagen con un nombre poco claro, por ejemplo
+"Porroyo-pikachu1--Matiignaw-wolf1--Losers Quarter-Final-1V1 Online.png".
+El exportador puede cambiarle el nombre a cada imagen por su título:
+
+1. Guarda el lote en el exportador (paso 3 de USARLO).
+2. En Thumbnail Generator usa File > Generate thumbnails from file, elige el
+   lote y espera a que termine. Las imágenes quedan en la carpeta
+   "generated_thumbnails" de Thumbnail Generator.
+3. Vuelve al exportador y pulsa "Renombrar imágenes con títulos".
+4. Elige el mismo lote (el archivo que empieza con "lote", no el de títulos).
+   El archivo de títulos tiene que estar en la misma carpeta que el lote.
+5. Listo: un mensaje dice cuántas imágenes se renombraron. Cada imagen queda,
+   por ejemplo, como:
+   "Domingo express #5 - Porroyo (Pikachu) Vs Matiignaw (Wolf, Falco) - Losers Quarter-Final.png"
+
+Notas:
+- Windows no permite ":", "|" ni "/" en nombres de archivo, así que en el
+  nombre de la imagen se cambian por "-" y ",". El título para pegar en
+  YouTube está completo en el archivo "titulos YouTube".
+- Si pulsas el botón otra vez, las imágenes que ya tienen su título no se
+  tocan y aparecen como "Ya tenían su título".
+- Si alguna imagen no se encuentra, el mensaje dice cuáles. Normalmente es
+  porque todavía no se generó con ese lote.
 
 
 SI ALGO FALLA
