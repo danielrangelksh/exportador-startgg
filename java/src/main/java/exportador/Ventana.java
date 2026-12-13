@@ -75,9 +75,12 @@ public final class Ventana extends JFrame {
     private final JButton bObtener = new JButton("Obtener sets");
     private final JButton bLote = new JButton("Guardar lote para thumbnails (.txt)");
     private final JButton bResultados = new JButton("Guardar resultados (Excel)");
+    private final JButton bRenombrar = new JButton("Renombrar imágenes con títulos");
+    private File ultimoLote;
     private final JLabel estado = new JLabel("Pega la URL del torneo y pulsa Buscar eventos.");
     private final JTextArea vista = new JTextArea();
     private final JTextArea informeTxt = new JTextArea();
+    private final JTextArea titulosTxt = new JTextArea();
 
     private List<Map<String, Object>> eventos = new ArrayList<>();
     private ResultadoSets resultado;
@@ -137,6 +140,7 @@ public final class Ventana extends JFrame {
         botones.add(bObtener);
         botones.add(bLote);
         botones.add(bResultados);
+        botones.add(bRenombrar);
         botones.add(estado);
         GridBagConstraints c = new GridBagConstraints();
         c.gridx = 0; c.gridy = fila++; c.gridwidth = 2; c.anchor = GridBagConstraints.WEST; c.insets = new Insets(8, 0, 4, 0);
@@ -148,8 +152,11 @@ public final class Ventana extends JFrame {
         informeTxt.setEditable(false);
         informeTxt.setLineWrap(true);
         informeTxt.setWrapStyleWord(true);
+        titulosTxt.setFont(mono);
+        titulosTxt.setEditable(false);
         JTabbedPane pest = new JTabbedPane();
         pest.addTab("Vista previa del archivo", new JScrollPane(vista));
+        pest.addTab("Títulos de YouTube", new JScrollPane(titulosTxt));
         pest.addTab("Informe y avisos", new JScrollPane(informeTxt));
         c = new GridBagConstraints();
         c.gridx = 0; c.gridy = fila; c.gridwidth = 2; c.weightx = 1; c.weighty = 1; c.fill = GridBagConstraints.BOTH;
@@ -164,6 +171,7 @@ public final class Ventana extends JFrame {
         bObtener.addActionListener(e -> obtenerSets());
         bLote.addActionListener(e -> guardarLote());
         bResultados.addActionListener(e -> guardarResultados());
+        bRenombrar.addActionListener(e -> renombrarImagenes());
         estilo.addActionListener(e -> estiloCambiado());
         juego.addActionListener(e -> recalcular());
         principal.addActionListener(e -> recalcular());
@@ -398,6 +406,10 @@ public final class Ventana extends JFrame {
             int n = filtrar(informe.exportados).size();
             vista.setText(contenido());
             vista.setCaretPosition(0);
+            List<Enfrentamiento> enLote = filtrar(informe.exportados);
+            titulosTxt.setText(Titulos.generar(resultado.torneo, enLote).replace("\r\n", "\n"));
+            titulosTxt.setCaretPosition(0);
+            int largos = Titulos.largos(resultado.torneo, enLote);
             Map<String, Integer> motivos = new TreeMap<>();
             for (Exclusion x : informe.excluidos) motivos.merge(x.motivo, 1, Integer::sum);
             StringBuilder b = new StringBuilder();
@@ -408,6 +420,10 @@ public final class Ventana extends JFrame {
             b.append("Exportables: ").append(informe.exportados.size()).append("; con los filtros: ").append(n).append('\n');
             for (Map.Entry<String, Integer> m : motivos.entrySet()) {
                 b.append("Omitidos (").append(m.getKey()).append("): ").append(m.getValue()).append('\n');
+            }
+            if (largos > 0) {
+                b.append("Títulos de YouTube con más de ").append(Titulos.LIMITE_YOUTUBE)
+                    .append(" caracteres (YouTube los rechaza, acórtalos a mano): ").append(largos).append('\n');
             }
             if (!informe.advertencias.isEmpty()) {
                 b.append("\nAvisos:\n");
@@ -441,15 +457,66 @@ public final class Ventana extends JFrame {
     void guardarLote() {
         File f = elegirArchivo("Guardar lote", nombreArchivo("lote"), "txt", "Texto");
         if (f == null) return;
+        Path rutaTitulos = Titulos.rutaJunto(f.toPath());
         try {
             Serializador.guardar(f.toPath(), contenido());
+            Titulos.guardar(rutaTitulos, Titulos.generar(resultado.torneo, filtrar(informe.exportados)));
         } catch (Exception e) {
             error("No se pudo guardar", "¿Está abierto en otro programa?\n" + e.getMessage());
             return;
         }
+        ultimoLote = f;
         estado.setText("Guardado: " + f.getName());
         JOptionPane.showMessageDialog(this, "Archivo guardado.\n\nEn Thumbnail Generator usa File → Generate thumbnails "
-            + "from file y elige este archivo.", "Listo", JOptionPane.INFORMATION_MESSAGE);
+            + "from file y elige este archivo:\n" + f.getName()
+            + "\n\nLos títulos para YouTube (uno por set, en el mismo orden) quedaron en:\n"
+            + rutaTitulos.getFileName() + "\n(ese es solo para copiar a YouTube, no lo cargues en Thumbnail Generator)", "Listo", JOptionPane.INFORMATION_MESSAGE);
+    }
+
+    /** Cambia el nombre de las imágenes que generó Thumbnail Generator por su título de YouTube. */
+    void renombrarImagenes() {
+        Path carpeta = base.resolve("generated_thumbnails");
+        JFileChooser fc = new JFileChooser(base.toFile());
+        fc.setDialogTitle("Elige el lote que usaste en Thumbnail Generator");
+        fc.setFileFilter(new FileNameExtensionFilter("Lote (.txt)", "txt"));
+        if (ultimoLote != null) fc.setSelectedFile(ultimoLote);
+        if (fc.showOpenDialog(this) != JFileChooser.APPROVE_OPTION) return;
+        Path lote = fc.getSelectedFile().toPath();
+        if (lote.getFileName().toString().toLowerCase(Locale.ROOT).startsWith("titulos youtube")) {
+            error("Ese es el archivo de títulos", "Elige el lote (el que empieza con \"lote\"), no el de títulos.");
+            return;
+        }
+        Path titulos = Titulos.rutaJunto(lote);
+        if (!Files.isRegularFile(titulos)) {
+            error("Faltan los títulos", "No encuentro " + titulos.getFileName() + " junto al lote.\n"
+                + "Vuelve a guardar el lote desde este programa.");
+            return;
+        }
+        if (!Files.isDirectory(carpeta)) {
+            error("No hay imágenes", "No encuentro la carpeta generated_thumbnails de Thumbnail Generator.\n"
+                + "Primero genera las imágenes con este lote.");
+            return;
+        }
+        Renombrar.Resultado r;
+        try {
+            r = Renombrar.renombrar(lote, titulos, carpeta);
+        } catch (Exception e) {
+            error("No se pudo renombrar", e.getMessage());
+            return;
+        }
+        StringBuilder b = new StringBuilder("Imágenes renombradas: " + r.renombrados.size() + "\n(en la carpeta generated_thumbnails)");
+        if (r.yaRenombradas > 0) b.append("\nYa tenían su título: ").append(r.yaRenombradas);
+        if (!r.noEncontrados.isEmpty()) {
+            b.append("\n\nNo encontré la imagen de ").append(r.noEncontrados.size())
+                .append(" set(s). ¿Ya las generaste con este lote?");
+            int k = 0;
+            for (String t : r.noEncontrados) {
+                if (k++ == 5) { b.append("\n…"); break; }
+                b.append("\n• ").append(t);
+            }
+        }
+        estado.setText("Imágenes renombradas: " + r.renombrados.size());
+        JOptionPane.showMessageDialog(this, b.toString(), "Listo", JOptionPane.INFORMATION_MESSAGE);
     }
 
     void guardarResultados() {
@@ -472,6 +539,7 @@ public final class Ventana extends JFrame {
     JPasswordField campoToken() { return token; }
     JTextArea vistaPrevia() { return vista; }
     JTextArea informe() { return informeTxt; }
+    JTextArea titulos() { return titulosTxt; }
     JLabel estado() { return estado; }
     JComboBox<String> comboEstilo() { return estilo; }
     JTextField campoJugador() { return jugador; }
@@ -495,6 +563,7 @@ public final class Ventana extends JFrame {
 
     /**
      * Uso sin ventana: --exportar URL ESTILO SALIDA.txt [--resultados R.csv]
+     * (también guarda "titulos YouTube SALIDA.txt")
      * (lee el token de settings/startgg/auth-token.txt).
      */
     static int exportar(String[] args) throws Exception {
@@ -521,6 +590,7 @@ public final class Ventana extends JFrame {
         Informe inf = Normalizador.procesar(res.sets, "ssbu", false);
         String dim = estiloId;
         Serializador.guardar(Paths.get(salida), Serializador.serializar(new Cabecera(dim, "ssbu", res.evento, "render"), inf.exportados));
+        Titulos.guardar(Titulos.rutaJunto(Paths.get(salida)), Titulos.generar(res.torneo, inf.exportados));
         if (resultadosCsv != null) Resultados.guardar(Paths.get(resultadosCsv), inf.todos);
         Map<String, Integer> motivos = new TreeMap<>();
         for (Exclusion x : inf.excluidos) motivos.merge(x.motivo, 1, Integer::sum);
